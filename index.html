@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order Master — เดโมเชื่อมฝ่ายขาย &amp; Planning</title>
+<style>
+  :root{
+    --blue:#BDD7EE; --blue-dark:#2E5F8A;
+    --green:#C6E0B4; --green-dark:#3B7A3B;
+    --yellow:#FFE699;
+    --grey:#D9D9D9;
+    --header:#305496;
+    --danger:#F8CBAD; --danger-dark:#C00000;
+    --ok:#E2EFDA;
+    --bg:#F4F6F9; --card:#FFFFFF; --border:#DDE3EC; --text:#25313F;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family: Arial, "Tahoma", sans-serif; background:var(--bg); color:var(--text);
+  }
+  header.top{
+    background:var(--header); color:#fff; padding:18px 24px;
+  }
+  header.top h1{ margin:0 0 4px 0; font-size:20px; }
+  header.top p{ margin:0; font-size:12.5px; opacity:.85; }
+  .banner{
+    background:#FFF3CD; color:#7A5C00; border-bottom:1px solid #F0DDA5;
+    padding:8px 24px; font-size:13px;
+  }
+  .banner b{color:#7A3E00;}
+  .container{ max-width:1200px; margin:0 auto; padding:16px 24px 60px; }
+  .tabs{ display:flex; gap:4px; margin-bottom:16px; border-bottom:2px solid var(--border); flex-wrap:wrap;}
+  .tabs button{
+    border:none; background:none; padding:10px 18px; font-size:14px; cursor:pointer;
+    color:#5B6472; border-bottom:3px solid transparent; font-family:inherit;
+  }
+  .tabs button.active{ color:var(--header); border-bottom:3px solid var(--header); font-weight:bold; }
+  .panel{ display:none; }
+  .panel.active{ display:block; }
+  .card{ background:var(--card); border:1px solid var(--border); border-radius:8px; padding:16px; margin-bottom:16px;}
+  .card h2{ font-size:15px; margin:0 0 12px 0; color:var(--header);}
+  .grid-form{ display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:10px; }
+  .grid-form label{ font-size:11.5px; color:#5B6472; display:block; margin-bottom:3px;}
+  .grid-form input, .grid-form select{
+    width:100%; padding:7px 8px; border:1px solid #C7D0DC; border-radius:5px; font-size:13px; font-family:inherit;
+  }
+  .btn{
+    background:var(--header); color:#fff; border:none; padding:9px 18px; border-radius:5px;
+    font-size:13px; cursor:pointer; font-family:inherit;
+  }
+  .btn.secondary{ background:#fff; color:var(--header); border:1px solid var(--header); }
+  .btn.small{ padding:4px 10px; font-size:12px; }
+  .toolbar{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px;}
+  .toolbar input[type=text]{ padding:7px 10px; border:1px solid #C7D0DC; border-radius:5px; font-size:13px; min-width:200px;}
+  table{ width:100%; border-collapse:collapse; font-size:12.5px; }
+  th, td{ border:1px solid var(--border); padding:6px 7px; text-align:left; white-space:nowrap;}
+  th{ background:var(--header); color:#fff; position:sticky; top:0; font-weight:600;}
+  td select, td input{ width:100%; font-size:12px; padding:3px 4px; border:1px solid #C7D0DC; border-radius:4px; font-family:inherit;}
+  .table-wrap{ overflow:auto; max-height:560px; border:1px solid var(--border); border-radius:6px;}
+  .col-sales{ background:rgba(189,215,238,.35); }
+  .col-planning{ background:rgba(198,224,180,.35); }
+  .col-shared{ background:rgba(255,230,153,.30); }
+  .col-system{ background:rgba(217,217,217,.45); }
+  tr.overdue{ background:var(--danger) !important; }
+  tr.overdue td{ background:var(--danger) !important; }
+  tr.done td{ background:var(--ok) !important; }
+  .badge{ display:inline-block; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:bold;}
+  .badge.wait{ background:#DCE6F1; color:#2E5F8A;}
+  .badge.making{ background:#FFF2CC; color:#8A6D00;}
+  .badge.finished{ background:#D9EAD3; color:#38761D;}
+  .badge.shipped{ background:#D0E9D8; color:#1B5E33;}
+  .badge.cancel{ background:#F4CCCC; color:#990000;}
+  .legend{ display:flex; gap:16px; flex-wrap:wrap; font-size:12px; margin-bottom:8px;}
+  .legend span{ display:inline-flex; align-items:center; gap:5px;}
+  .legend i{ width:12px; height:12px; border-radius:3px; display:inline-block;}
+  .kpi-row{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:16px;}
+  .kpi{ background:var(--card); border:1px solid var(--border); border-radius:8px; padding:14px;}
+  .kpi .num{ font-size:24px; font-weight:bold; color:var(--header);}
+  .kpi .label{ font-size:12px; color:#5B6472;}
+  .kpi.warn .num{ color:var(--danger-dark); }
+  .bar-row{ display:flex; align-items:center; gap:10px; margin-bottom:8px; font-size:12.5px;}
+  .bar-label{ width:150px; flex-shrink:0;}
+  .bar-track{ flex:1; background:#EDEFF3; border-radius:4px; overflow:hidden; height:16px;}
+  .bar-fill{ background:var(--header); height:100%; }
+  .bar-val{ width:50px; text-align:right; flex-shrink:0;}
+  footer{ text-align:center; font-size:11.5px; color:#8b95a3; padding:20px; }
+  .actions-bar{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>Order Master — เดโมเชื่อมข้อมูล ฝ่ายขาย ⇄ Planning</h1>
+  <p>ต้นแบบหน้าจอเดียว อ้างอิงจากไฟล์ยอดค้างส่ง 200769.xlsx • ใช้แนวคิด Single Source of Truth</p>
+</header>
+
+<div class="banner">
+  ⚠️ <b>โหมดเดโม:</b> ข้อมูลบันทึกอยู่ใน localStorage ของเบราว์เซอร์นี้เครื่องเดียวเท่านั้น
+  ยังไม่ sync ระหว่างฝ่ายขายกับ Planning จริง — ใช้เพื่อทดลอง UI/ฟังก์ชันก่อนต่อยอดเป็นระบบที่มีฐานข้อมูลกลาง
+  (ดูข้อมูลลูกค้า/ที่อยู่ในเดโมนี้เป็นข้อมูลสมมติ ถูก anonymize จากไฟล์จริงเพื่อความปลอดภัยเนื่องจากหน้านี้เผยแพร่แบบสาธารณะบน GitHub Pages)
+</div>
+
+<div class="container">
+
+  <div class="kpi-row" id="kpiRow"></div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="sales">ฝ่ายขาย</button>
+    <button class="tab-btn" data-tab="planning">Planning</button>
+    <button class="tab-btn" data-tab="dashboard">Dashboard</button>
+  </div>
+
+  <!-- SALES TAB -->
+  <div class="panel active" id="tab-sales">
+    <div class="card">
+      <h2>➕ เพิ่มออเดอร์ใหม่ (ฝ่ายขายกรอก)</h2>
+      <form id="orderForm" class="grid-form">
+        <div>
+          <label>ประเภท</label>
+          <select name="order_type" required>
+            <option value="ในประเทศ">ในประเทศ</option>
+            <option value="ต่างประเทศ">ต่างประเทศ</option>
+          </select>
+        </div>
+        <div><label>วันที่รับออเดอร์</label><input type="date" name="order_date" required></div>
+        <div><label>ลูกค้า / อ้างอิง</label><input type="text" name="customer" placeholder="ชื่อลูกค้า" required></div>
+        <div><label>จังหวัด/ประเทศ</label><input type="text" name="location" placeholder="เช่น ขอนแก่น"></div>
+        <div><label>สินค้า/รุ่น</label><input type="text" name="product" required></div>
+        <div>
+          <label>สลัก</label>
+          <select name="pin_size"><option value="ใหญ่">ใหญ่</option><option value="เล็ก">เล็ก</option><option value="ปากนกแก้ว">ปากนกแก้ว</option></select>
+        </div>
+        <div>
+          <label>ไลน์ผลิต (สี)</label>
+          <select name="production_line" id="lineSelect" required></select>
+        </div>
+        <div><label>จำนวนสั่ง</label><input type="number" name="qty_ordered" min="0" required></div>
+        <div><label>วันที่ลูกค้าต้องการ</label><input type="date" name="due_date"></div>
+        <div>
+          <label>ลำดับความสำคัญ</label>
+          <select name="priority"><option value="">-</option><option value="สูง">สูง</option><option value="กลาง">กลาง</option><option value="ต่ำ">ต่ำ</option></select>
+        </div>
+        <div style="grid-column:1/-1"><label>หมายเหตุ</label><input type="text" name="notes"></div>
+      </form>
+      <div style="margin-top:10px;"><button class="btn" id="addOrderBtn">เพิ่มออเดอร์</button></div>
+    </div>
+
+    <div class="card">
+      <div class="actions-bar">
+        <h2 style="margin:0">📋 รายการออเดอร์ทั้งหมด (มุมมองฝ่ายขาย)</h2>
+        <div class="toolbar">
+          <input type="text" id="salesSearch" placeholder="ค้นหา: ลูกค้า / รุ่น / Order ID">
+        </div>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--blue)"></i>ฝ่ายขายกรอก</span>
+        <span><i style="background:var(--green)"></i>Planning กรอก (อ่านอย่างเดียวในมุมมองนี้)</span>
+        <span><i style="background:var(--yellow)"></i>ร่วมกัน</span>
+      </div>
+      <div class="table-wrap">
+        <table id="salesTable">
+          <thead><tr>
+            <th class="col-system">Order ID</th><th class="col-sales">ประเภท</th><th class="col-sales">วันที่รับ</th>
+            <th class="col-sales">ลูกค้า</th><th class="col-sales">จังหวัด/ประเทศ</th><th class="col-sales">รุ่น</th>
+            <th class="col-sales">สลัก</th><th class="col-sales">ไลน์ผลิต</th><th class="col-sales">สั่ง</th>
+            <th class="col-sales">ต้องการวันที่</th><th class="col-shared">Priority</th>
+            <th class="col-planning">ผลิตแล้ว</th><th class="col-system">คงเหลือ</th><th class="col-planning">สถานะ</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLANNING TAB -->
+  <div class="panel" id="tab-planning">
+    <div class="card">
+      <div class="actions-bar">
+        <h2 style="margin:0">🏭 คิวผลิต (เรียงตามไลน์ผลิต + วันที่ต้องส่ง)</h2>
+        <div class="toolbar">
+          <select id="lineFilter"><option value="">ทุกไลน์ผลิต</option></select>
+          <select id="statusFilter">
+            <option value="">ทุกสถานะ</option>
+            <option>รอผลิต</option><option>กำลังผลิต</option><option>ผลิตเสร็จ</option><option>ส่งแล้ว</option><option>ยกเลิก</option>
+          </select>
+        </div>
+      </div>
+      <p style="font-size:12px;color:#5B6472;margin-top:0">แถวสีส้ม = เลยกำหนดส่งแล้วและยังไม่ส่งของ • แก้ไขคอลัมน์สีเขียวได้โดยตรงในตาราง</p>
+      <div class="table-wrap">
+        <table id="planningTable">
+          <thead><tr>
+            <th class="col-system">Order ID</th><th class="col-sales">รุ่น</th><th class="col-sales">ไลน์ผลิต</th>
+            <th class="col-sales">สั่ง</th><th class="col-sales">ต้องการวันที่</th><th class="col-shared">Priority</th>
+            <th class="col-planning">ผลิตแล้ว</th><th class="col-system">คงเหลือ</th><th class="col-planning">สถานะ</th>
+            <th class="col-planning">วางแผนผลิต</th><th class="col-planning">ส่งจริง</th><th class="col-shared">หมายเหตุ</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD TAB -->
+  <div class="panel" id="tab-dashboard">
+    <div class="card">
+      <h2>ยอดคงเหลือแยกตามไลน์ผลิต</h2>
+      <div id="lineChart"></div>
+    </div>
+    <div class="card">
+      <h2>จำนวนออเดอร์ตามสถานะ</h2>
+      <div id="statusChart"></div>
+    </div>
+    <div class="card">
+      <h2>ยอดคงเหลือแยกตามรุ่นสินค้า (10 อันดับแรก)</h2>
+      <div id="modelChart"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="actions-bar">
+      <h2 style="margin:0">⚙️ จัดการข้อมูลเดโม</h2>
+      <div class="toolbar">
+        <button class="btn secondary small" id="exportBtn">Export JSON</button>
+        <button class="btn secondary small" id="resetBtn">รีเซ็ตกลับข้อมูลตัวอย่าง</button>
+      </div>
+    </div>
+    <p style="font-size:12px;color:#5B6472;">Export ไว้ใช้ทดสอบต่อ หรือย้ายไปเป็น seed ของระบบจริงในอนาคต (ดู field_key ที่ตรงกับไฟล์ Order_Master_ต้นแบบ.xlsx ชีต Schema)</p>
+  </div>
+
+  <footer>Order Master prototype — จัดทำเพื่อทดสอบแนวทางเชื่อมข้อมูลฝ่ายขายและ Planning ก่อนพัฒนาระบบจริง</footer>
+</div>
+
+<script>
+const PRODUCTION_LINES = ["สีฟ้าใหม่ บลูซีรี่ย์","ฟ้าฟอร์ด/นิวฮอลแลน","สีฟ้าอิเซกิ","สีเขียวคลาส","สีเขียวจอร์นเดียร","สีเขียวดอยส์","สีเขียวซูมไลออน","สีส้มคูโบต้า","สีแดงMU","สีแดง","สีพ่นโพลียูลีเหลือง","สีพิเศษ"];
+
+const SEED_DATA = [{"id": "SO-001", "ref_old": "ตปท-1", "order_type": "ต่างประเทศ", "order_date": "2026-04-09", "customer": "ลูกค้า #001", "location": "ต่างประเทศ", "product": "27-10", "pin_size": "ใหญ่", "production_line": "สีเขียวจอร์นเดียร", "qty_ordered": 25, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-002", "ref_old": "ตปท-2", "order_type": "ต่างประเทศ", "order_date": "2026-04-09", "customer": "ลูกค้า #002", "location": "ต่างประเทศ", "product": "27-10-6", "pin_size": "ใหญ่", "production_line": "สีเขียวจอร์นเดียร", "qty_ordered": 5, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-003", "ref_old": "ตปท-3", "order_type": "ต่างประเทศ", "order_date": "2026-04-09", "customer": "ลูกค้า #003", "location": "ต่างประเทศ", "product": "27-24-60L", "pin_size": "ใหญ่", "production_line": "สีเขียวจอร์นเดียร", "qty_ordered": 30, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-004", "ref_old": "ตปท-4", "order_type": "ต่างประเทศ", "order_date": "2026-04-09", "customer": "ลูกค้า #004", "location": "ต่างประเทศ", "product": "27-10", "pin_size": "ใหญ่", "production_line": "สีเขียวจอร์นเดียร", "qty_ordered": 30, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-005", "ref_old": "ตปท-5", "order_type": "ต่างประเทศ", "order_date": "2026-04-09", "customer": "ลูกค้า #005", "location": "ต่างประเทศ", "product": "27-24-60L", "pin_size": "ใหญ่", "production_line": "สีเขียวจอร์นเดียร", "qty_ordered": 30, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-006", "ref_old": "ตปท-6", "order_type": "ต่างประเทศ", "order_date": "2026-06-22", "customer": "ลูกค้า #006", "location": "ต่างประเทศ", "product": "1400-28L", "pin_size": "ใหญ่", "production_line": "ฟ้าฟอร์ด/นิวฮอลแลน", "qty_ordered": 17, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-007", "ref_old": "ตปท-7", "order_type": "ต่างประเทศ", "order_date": "2026-06-22", "customer": "ลูกค้า #007", "location": "ต่างประเทศ", "product": "1530-4", "pin_size": "เล็ก", "production_line": "ฟ้าฟอร์ด/นิวฮอลแลน", "qty_ordered": 3, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-008", "ref_old": "ตปท-8", "order_type": "ต่างประเทศ", "order_date": "2026-06-22", "customer": "ลูกค้า #008", "location": "ต่างประเทศ", "product": "2030", "pin_size": "ใหญ่", "production_line": "ฟ้าฟอร์ด/นิวฮอลแลน", "qty_ordered": 2, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-009", "ref_old": "ตปท-9", "order_type": "ต่างประเทศ", "order_date": "2026-06-22", "customer": "ลูกค้า #009", "location": "ต่างประเทศ", "product": "RT-F180SS", "pin_size": "เล็ก", "production_line": "สีพ่นโพลียูลีเหลือง", "qty_ordered": 5, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-010", "ref_old": "ตปท-10", "order_type": "ต่างประเทศ", "order_date": "2026-06-22", "customer": "ลูกค้า #010", "location": "ต่างประเทศ", "product": "+อะไหล่", "pin_size": "", "production_line": "", "qty_ordered": 0, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-011", "ref_old": "ตปท-11", "order_type": "ต่างประเทศ", "order_date": "2026-06-22", "customer": "ลูกค้า #011", "location": "ต่างประเทศ", "product": "1060-5", "pin_size": "เล็ก", "production_line": "สีเขียวจอร์นเดียร", "qty_ordered": 5, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-012", "ref_old": "ตปท-12", "order_type": "ต่างประเทศ", "order_date": "2026-06-22", "customer": "ลูกค้า #012", "location": "ต่างประเทศ", "product": "1300H", "pin_size": "ใหญ่", "production_line": "สีเขียวจอร์นเดียร", "qty_ordered": 18, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-013", "ref_old": "ตปท-13", "order_type": "ต่างประเทศ", "order_date": "2026-06-22", "customer": "ลูกค้า #013", "location": "ต่างประเทศ", "product": "27-10", "pin_size": "ใหญ่", "production_line": "สีเขียวจอร์นเดียร", "qty_ordered": 65, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-014", "ref_old": "ตปท-14", "order_type": "ต่างประเทศ", "order_date": "2026-06-22", "customer": "ลูกค้า #014", "location": "ต่างประเทศ", "product": "27-10-6", "pin_size": "ใหญ่", "production_line": "สีเขียวจอร์นเดียร", "qty_ordered": 27, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-015", "ref_old": "ตปท-15", "order_type": "ต่างประเทศ", "order_date": "2026-06-22", "customer": "ลูกค้า #015", "location": "ต่างประเทศ", "product": "27-24-60L", "pin_size": "ใหญ่", "production_line": "สีเขียวจอร์นเดียร", "qty_ordered": 65, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-016", "ref_old": "ตปท-16", "order_type": "ต่างประเทศ", "order_date": "2026-06-25", "customer": "ลูกค้า #016", "location": "ต่างประเทศ", "product": "1035-3", "pin_size": "เล็ก", "production_line": "สีแดง", "qty_ordered": 5, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-017", "ref_old": "ตปท-17", "order_type": "ต่างประเทศ", "order_date": "2026-06-25", "customer": "ลูกค้า #017", "location": "ต่างประเทศ", "product": "1300H", "pin_size": "ใหญ่", "production_line": "สีแดง", "qty_ordered": 8, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-018", "ref_old": "ตปท-18", "order_type": "ต่างประเทศ", "order_date": "2026-06-25", "customer": "ลูกค้า #018", "location": "ต่างประเทศ", "product": "1400", "pin_size": "ใหญ่", "production_line": "สีแดง", "qty_ordered": 1, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-019", "ref_old": "ตปท-19", "order_type": "ต่างประเทศ", "order_date": "2026-06-25", "customer": "ลูกค้า #019", "location": "ต่างประเทศ", "product": "HR 30-18-24", "pin_size": "ใหญ่", "production_line": "สีแดง", "qty_ordered": 1, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-020", "ref_old": "ตปท-20", "order_type": "ต่างประเทศ", "order_date": "2026-06-25", "customer": "ลูกค้า #020", "location": "ต่างประเทศ", "product": "25-26-15L", "pin_size": "ใหญ่", "production_line": "สีแดง", "qty_ordered": 1, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-021", "ref_old": "ตปท-21", "order_type": "ต่างประเทศ", "order_date": "2026-06-25", "customer": "ลูกค้า #021", "location": "ต่างประเทศ", "product": "27-10", "pin_size": "ใหญ่", "production_line": "สีแดง", "qty_ordered": 14, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-022", "ref_old": "ตปท-22", "order_type": "ต่างประเทศ", "order_date": "2026-06-25", "customer": "ลูกค้า #022", "location": "ต่างประเทศ", "product": "27-24-60L", "pin_size": "ใหญ่", "production_line": "สีแดง", "qty_ordered": 14, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-023", "ref_old": "ในปท-1", "order_type": "ในประเทศ", "order_date": "2026-04-04", "customer": "ลูกค้า #023", "location": "ในประเทศ", "product": "27-10", "pin_size": "ใหญ่", "production_line": "ฟ้าฟอร์ด/นิวฮอลแลน", "qty_ordered": 3, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-024", "ref_old": "ในปท-2", "order_type": "ในประเทศ", "order_date": "2026-05-18", "customer": "ลูกค้า #024", "location": "ในประเทศ", "product": "1300H หูยาว", "pin_size": "ใหญ่", "production_line": "ฟ้าฟอร์ด/นิวฮอลแลน", "qty_ordered": 2, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-025", "ref_old": "ในปท-3", "order_type": "ในประเทศ", "order_date": "2026-05-22", "customer": "ลูกค้า #025", "location": "ในประเทศ", "product": "1400", "pin_size": "ใหญ่", "production_line": "สีแดง", "qty_ordered": 4, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-026", "ref_old": "ในปท-4", "order_type": "ในประเทศ", "order_date": "2026-05-22", "customer": "ลูกค้า #026", "location": "ในประเทศ", "product": "2060-5-22", "pin_size": "เล็ก", "production_line": "สีแดง", "qty_ordered": 5, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-027", "ref_old": "ในปท-5", "order_type": "ในประเทศ", "order_date": "2026-05-22", "customer": "ลูกค้า #027", "location": "ในประเทศ", "product": "1400 หูยาว", "pin_size": "ใหญ่", "production_line": "ฟ้าฟอร์ด/นิวฮอลแลน", "qty_ordered": 1, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-028", "ref_old": "ในปท-6", "order_type": "ในประเทศ", "order_date": "2026-05-27", "customer": "ลูกค้า #028", "location": "ในประเทศ", "product": "2060-11L", "pin_size": "เล็ก", "production_line": "สีแดงMU", "qty_ordered": 6, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-029", "ref_old": "ในปท-7", "order_type": "ในประเทศ", "order_date": "2026-06-13", "customer": "ลูกค้า #029", "location": "ในประเทศ", "product": "27-10", "pin_size": "ใหญ่", "production_line": "ฟ้าฟอร์ด/นิวฮอลแลน", "qty_ordered": 1, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-030", "ref_old": "ในปท-8", "order_type": "ในประเทศ", "order_date": "2026-06-16", "customer": "ลูกค้า #030", "location": "ในประเทศ", "product": "CMT-CP4L-24260", "pin_size": "ใหญ่", "production_line": "สีพ่นโพลียูลีเหลือง", "qty_ordered": 1, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-031", "ref_old": "ในปท-9", "order_type": "ในประเทศ", "order_date": "2026-06-20", "customer": "ลูกค้า #031", "location": "ในประเทศ", "product": "2060-11L", "pin_size": "ใหญ่", "production_line": "ฟ้าฟอร์ด/นิวฮอลแลน", "qty_ordered": 6, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-032", "ref_old": "ในปท-10", "order_type": "ในประเทศ", "order_date": "2026-06-22", "customer": "ลูกค้า #032", "location": "ในประเทศ", "product": "2060-11L", "pin_size": "ใหญ่", "production_line": "ฟ้าฟอร์ด/นิวฮอลแลน", "qty_ordered": 2, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-033", "ref_old": "ในปท-11", "order_type": "ในประเทศ", "order_date": "2026-06-23", "customer": "ลูกค้า #033", "location": "ในประเทศ", "product": "2060-11L", "pin_size": "ใหญ่", "production_line": "สีพิเศษ", "qty_ordered": 1, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-034", "ref_old": "ในปท-12", "order_type": "ในประเทศ", "order_date": "2026-06-23", "customer": "ลูกค้า #034", "location": "ในประเทศ", "product": "27-10", "pin_size": "ใหญ่", "production_line": "สีเขียวซูมไลออน", "qty_ordered": 1, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-035", "ref_old": "ในปท-13", "order_type": "ในประเทศ", "order_date": "2026-06-25", "customer": "ลูกค้า #035", "location": "ในประเทศ", "product": "27-10", "pin_size": "ใหญ่", "production_line": "สีส้มคูโบต้า", "qty_ordered": 1, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-036", "ref_old": "ในปท-14", "order_type": "ในประเทศ", "order_date": "2026-07-03", "customer": "ลูกค้า #036", "location": "ในประเทศ", "product": "1050", "pin_size": "เล็ก", "production_line": "สีแดงMU", "qty_ordered": 2, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-037", "ref_old": "ในปท-15", "order_type": "ในประเทศ", "order_date": "2026-07-03", "customer": "ลูกค้า #037", "location": "ในประเทศ", "product": "2060", "pin_size": "เล็ก", "production_line": "สีแดงMU", "qty_ordered": 3, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-038", "ref_old": "ในปท-16", "order_type": "ในประเทศ", "order_date": "2026-07-08", "customer": "ลูกค้า #038", "location": "ในประเทศ", "product": "1530", "pin_size": "เล็ก", "production_line": "สีแดงMU", "qty_ordered": 2, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-039", "ref_old": "ในปท-17", "order_type": "ในประเทศ", "order_date": "2026-07-08", "customer": "ลูกค้า #039", "location": "ในประเทศ", "product": "2060", "pin_size": "เล็ก", "production_line": "สีแดงMU", "qty_ordered": 8, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-040", "ref_old": "ในปท-18", "order_type": "ในประเทศ", "order_date": "2026-07-08", "customer": "ลูกค้า #040", "location": "ในประเทศ", "product": "2060-11L", "pin_size": "เล็ก", "production_line": "สีส้มคูโบต้า", "qty_ordered": 1, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-041", "ref_old": "ในปท-19", "order_type": "ในประเทศ", "order_date": "2026-07-08", "customer": "ลูกค้า #041", "location": "ในประเทศ", "product": "1060-11L", "pin_size": "เล็ก", "production_line": "สีส้มคูโบต้า", "qty_ordered": 1, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-042", "ref_old": "ในปท-20", "order_type": "ในประเทศ", "order_date": "2026-07-08", "customer": "ลูกค้า #042", "location": "ในประเทศ", "product": "1400", "pin_size": "ปากนกแก้ว", "production_line": "สีแดง", "qty_ordered": 4, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-043", "ref_old": "ในปท-21", "order_type": "ในประเทศ", "order_date": "2026-07-08", "customer": "ลูกค้า #043", "location": "ในประเทศ", "product": "27-10-6", "pin_size": "ใหญ่", "production_line": "สีแดง", "qty_ordered": 4, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-044", "ref_old": "ในปท-22", "order_type": "ในประเทศ", "order_date": "2026-07-09", "customer": "ลูกค้า #044", "location": "ในประเทศ", "product": "1400-26L", "pin_size": "ปากนกแก้ว", "production_line": "สีแดง", "qty_ordered": 1, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-045", "ref_old": "ในปท-23", "order_type": "ในประเทศ", "order_date": "2026-07-16", "customer": "ลูกค้า #045", "location": "ในประเทศ", "product": "50-24X", "pin_size": "ใหญ่", "production_line": "สีแดง", "qty_ordered": 1, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-046", "ref_old": "ในปท-24", "order_type": "ในประเทศ", "order_date": "2026-07-17", "customer": "ลูกค้า #046", "location": "ในประเทศ", "product": "1400", "pin_size": "ปากนกแก้ว", "production_line": "สีแดง", "qty_ordered": 1, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-047", "ref_old": "ในปท-25", "order_type": "ในประเทศ", "order_date": "2026-07-17", "customer": "ลูกค้า #047", "location": "ในประเทศ", "product": "27-10-6", "pin_size": "ใหญ่", "production_line": "ฟ้าฟอร์ด/นิวฮอลแลน", "qty_ordered": 2, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}, {"id": "SO-048", "ref_old": "ในปท-26", "order_type": "ในประเทศ", "order_date": "2026-07-17", "customer": "ลูกค้า #048", "location": "ในประเทศ", "product": "50-3Y", "pin_size": "ใหญ่", "production_line": "ฟ้าฟอร์ด/นิวฮอลแลน", "qty_ordered": 2, "due_date": null, "priority": "", "qty_produced": 0, "status": "รอผลิต", "planned_production_date": null, "actual_ship_date": null, "notes": ""}];
+
+const STORE_KEY = "order_master_demo_v1";
+
+function loadOrders(){
+  const raw = localStorage.getItem(STORE_KEY);
+  if(raw){ try { return JSON.parse(raw); } catch(e){ /* fallthrough */ } }
+  return JSON.parse(JSON.stringify(SEED_DATA));
+}
+function saveOrders(){ localStorage.setItem(STORE_KEY, JSON.stringify(orders)); }
+
+let orders = loadOrders();
+
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+
+function remaining(o){ return (Number(o.qty_ordered)||0) - (Number(o.qty_produced)||0); }
+function isOverdue(o){ return o.due_date && o.due_date < todayISO() && o.status !== "ส่งแล้ว" && o.status !== "ยกเลิก"; }
+
+function badgeClass(status){
+  return {"รอผลิต":"wait","กำลังผลิต":"making","ผลิตเสร็จ":"finished","ส่งแล้ว":"shipped","ยกเลิก":"cancel"}[status] || "wait";
+}
+
+// ---------- populate static selects ----------
+function fillLineOptions(sel, includeAll){
+  sel.innerHTML = "";
+  if(includeAll){ const o=document.createElement("option"); o.value=""; o.textContent="ทุกไลน์ผลิต"; sel.appendChild(o); }
+  PRODUCTION_LINES.forEach(l=>{
+    const o=document.createElement("option"); o.value=l; o.textContent=l; sel.appendChild(o);
+  });
+}
+fillLineOptions(document.getElementById("lineSelect"), false);
+fillLineOptions(document.getElementById("lineFilter"), true);
+
+// ---------- tabs ----------
+document.querySelectorAll(".tab-btn").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-"+btn.dataset.tab).classList.add("active");
+    if(btn.dataset.tab==="dashboard") renderDashboard();
+  });
+});
+
+// ---------- KPI ----------
+function renderKPI(){
+  const totalOrdered = orders.reduce((s,o)=>s+(Number(o.qty_ordered)||0),0);
+  const totalRemaining = orders.reduce((s,o)=>s+remaining(o),0);
+  const overdueCount = orders.filter(isOverdue).length;
+  const activeCount = orders.filter(o=>o.status!=="ส่งแล้ว" && o.status!=="ยกเลิก").length;
+  const kpis = [
+    {label:"ออเดอร์ทั้งหมด (แถว)", num: orders.length},
+    {label:"จำนวนสั่งรวม", num: totalOrdered.toLocaleString()},
+    {label:"จำนวนคงเหลือรวม", num: totalRemaining.toLocaleString()},
+    {label:"ออเดอร์ที่ยังไม่เสร็จ", num: activeCount},
+    {label:"เลยกำหนดส่ง", num: overdueCount, warn:true},
+  ];
+  document.getElementById("kpiRow").innerHTML = kpis.map(k=>
+    `<div class="kpi ${k.warn?'warn':''}"><div class="num">${k.num}</div><div class="label">${k.label}</div></div>`
+  ).join("");
+}
+
+// ---------- SALES TABLE ----------
+function renderSalesTable(){
+  const q = (document.getElementById("salesSearch").value||"").trim().toLowerCase();
+  const tbody = document.querySelector("#salesTable tbody");
+  const rows = orders
+    .filter(o=>!q || [o.id,o.customer,o.product].join(" ").toLowerCase().includes(q))
+    .slice()
+    .sort((a,b)=> (b.order_date||"").localeCompare(a.order_date||""));
+  tbody.innerHTML = rows.map(o=>{
+    const rem = remaining(o);
+    const cls = isOverdue(o) ? "overdue" : (o.status==="ส่งแล้ว" ? "done" : "");
+    return `<tr class="${cls}">
+      <td>${o.id}</td><td>${o.order_type||""}</td><td>${o.order_date||""}</td>
+      <td>${o.customer||""}</td><td>${o.location||""}</td><td>${o.product||""}</td>
+      <td>${o.pin_size||""}</td><td>${o.production_line||""}</td><td>${o.qty_ordered||0}</td>
+      <td>${o.due_date||""}</td><td>${o.priority||""}</td>
+      <td>${o.qty_produced||0}</td><td>${rem}</td>
+      <td><span class="badge ${badgeClass(o.status)}">${o.status||""}</span></td>
+    </tr>`;
+  }).join("");
+}
+
+// ---------- PLANNING TABLE ----------
+function renderPlanningTable(){
+  const lineF = document.getElementById("lineFilter").value;
+  const statusF = document.getElementById("statusFilter").value;
+  const tbody = document.querySelector("#planningTable tbody");
+  const rows = orders
+    .filter(o=> (!lineF || o.production_line===lineF) && (!statusF || o.status===statusF))
+    .slice()
+    .sort((a,b)=>{
+      const la=(a.production_line||"").localeCompare(b.production_line||"");
+      if(la!==0) return la;
+      const da=a.due_date||"9999", db=b.due_date||"9999";
+      return da.localeCompare(db);
+    });
+  tbody.innerHTML = rows.map(o=>{
+    const rem = remaining(o);
+    const cls = isOverdue(o) ? "overdue" : (o.status==="ส่งแล้ว" ? "done" : "");
+    return `<tr class="${cls}" data-id="${o.id}">
+      <td>${o.id}</td><td>${o.product||""}</td><td>${o.production_line||""}</td>
+      <td>${o.qty_ordered||0}</td><td>${o.due_date||""}</td><td>${o.priority||""}</td>
+      <td><input type="number" min="0" class="f-qty" value="${o.qty_produced||0}"></td>
+      <td>${rem}</td>
+      <td><select class="f-status">
+            ${["รอผลิต","กำลังผลิต","ผลิตเสร็จ","ส่งแล้ว","ยกเลิก"].map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join("")}
+          </select></td>
+      <td><input type="date" class="f-planned" value="${o.planned_production_date||""}"></td>
+      <td><input type="date" class="f-shipped" value="${o.actual_ship_date||""}"></td>
+      <td><input type="text" class="f-notes" value="${(o.notes||"").replace(/"/g,'&quot;')}"></td>
+    </tr>`;
+  }).join("");
+
+  tbody.querySelectorAll("tr").forEach(tr=>{
+    const id = tr.dataset.id;
+    const order = orders.find(o=>o.id===id);
+    tr.querySelector(".f-qty").addEventListener("change", e=>{ order.qty_produced=Number(e.target.value)||0; saveOrders(); renderAll(); });
+    tr.querySelector(".f-status").addEventListener("change", e=>{ order.status=e.target.value; saveOrders(); renderAll(); });
+    tr.querySelector(".f-planned").addEventListener("change", e=>{ order.planned_production_date=e.target.value; saveOrders(); renderAll(); });
+    tr.querySelector(".f-shipped").addEventListener("change", e=>{ order.actual_ship_date=e.target.value; saveOrders(); renderAll(); });
+    tr.querySelector(".f-notes").addEventListener("change", e=>{ order.notes=e.target.value; saveOrders(); });
+  });
+}
+
+// ---------- DASHBOARD ----------
+function bar(label, val, max){
+  const pct = max>0 ? Math.round((val/max)*100) : 0;
+  return `<div class="bar-row"><div class="bar-label">${label}</div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><div class="bar-val">${val}</div></div>`;
+}
+function renderDashboard(){
+  // by line
+  const byLine = {};
+  PRODUCTION_LINES.forEach(l=>byLine[l]=0);
+  orders.forEach(o=>{ if(o.production_line) byLine[o.production_line]=(byLine[o.production_line]||0)+remaining(o); });
+  const maxLine = Math.max(1,...Object.values(byLine));
+  document.getElementById("lineChart").innerHTML = Object.entries(byLine)
+    .sort((a,b)=>b[1]-a[1]).map(([k,v])=>bar(k,v,maxLine)).join("");
+
+  // by status
+  const statuses = ["รอผลิต","กำลังผลิต","ผลิตเสร็จ","ส่งแล้ว","ยกเลิก"];
+  const byStatus = {}; statuses.forEach(s=>byStatus[s]=0);
+  orders.forEach(o=>{ byStatus[o.status]=(byStatus[o.status]||0)+1; });
+  const maxStatus = Math.max(1,...Object.values(byStatus));
+  document.getElementById("statusChart").innerHTML = statuses.map(s=>bar(s,byStatus[s],maxStatus)).join("");
+
+  // by model top 10
+  const byModel = {};
+  orders.forEach(o=>{ if(o.product) byModel[o.product]=(byModel[o.product]||0)+remaining(o); });
+  const top = Object.entries(byModel).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const maxModel = Math.max(1,...top.map(t=>t[1]));
+  document.getElementById("modelChart").innerHTML = top.map(([k,v])=>bar(k,v,maxModel)).join("");
+}
+
+function renderAll(){
+  renderKPI();
+  renderSalesTable();
+  renderPlanningTable();
+  if(document.getElementById("tab-dashboard").classList.contains("active")) renderDashboard();
+}
+
+// ---------- add order ----------
+document.getElementById("addOrderBtn").addEventListener("click", (e)=>{
+  e.preventDefault();
+  const form = document.getElementById("orderForm");
+  const fd = new FormData(form);
+  const qty = Number(fd.get("qty_ordered"));
+  if(!fd.get("customer") || !fd.get("product") || !fd.get("order_date") || !qty){
+    alert("กรุณากรอก ลูกค้า / รุ่น / วันที่รับออเดอร์ / จำนวนสั่ง ให้ครบ");
+    return;
+  }
+  const nextNum = orders.length + 1;
+  const newOrder = {
+    id: "SO-" + String(nextNum).padStart(3,"0"),
+    ref_old: "",
+    order_type: fd.get("order_type"),
+    order_date: fd.get("order_date"),
+    customer: fd.get("customer"),
+    location: fd.get("location") || "",
+    product: fd.get("product"),
+    pin_size: fd.get("pin_size"),
+    production_line: fd.get("production_line"),
+    qty_ordered: qty,
+    due_date: fd.get("due_date") || null,
+    priority: fd.get("priority") || "",
+    qty_produced: 0,
+    status: "รอผลิต",
+    planned_production_date: null,
+    actual_ship_date: null,
+    notes: fd.get("notes") || ""
+  };
+  orders.push(newOrder);
+  saveOrders();
+  form.reset();
+  renderAll();
+});
+
+document.getElementById("salesSearch").addEventListener("input", renderSalesTable);
+document.getElementById("lineFilter").addEventListener("change", renderPlanningTable);
+document.getElementById("statusFilter").addEventListener("change", renderPlanningTable);
+
+document.getElementById("exportBtn").addEventListener("click", ()=>{
+  const blob = new Blob([JSON.stringify(orders, null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "order_master_export.json";
+  a.click();
+});
+document.getElementById("resetBtn").addEventListener("click", ()=>{
+  if(confirm("รีเซ็ตข้อมูลกลับเป็นชุดตัวอย่างเริ่มต้น? การแก้ไขทั้งหมดในเครื่องนี้จะหายไป")){
+    orders = JSON.parse(JSON.stringify(SEED_DATA));
+    saveOrders();
+    renderAll();
+  }
+});
+
+renderAll();
+</script>
+</body>
+</html>
